@@ -458,6 +458,12 @@ csl: csl/journal.csl
 link-citations: true
 ```
 
+To keep figures and tables in sync with companion analysis notebooks without copy-pasting images, embed labeled cell outputs directly inside the manuscript prose:
+
+```markdown
+{{< embed notebooks/analysis.ipynb#fig-results >}}
+```
+
 ---
 
 ## 5) Citations and Bibliography
@@ -886,6 +892,23 @@ Use Option A (Pandoc/CSL) when you need a specific journal citation style.
 ```
 ````
 
+#### Accessible Tagged PDFs (`pdf-standard: ua-1`) and Template Partials
+
+Quarto's Typst output supports tagged, accessible PDFs (`pdf-standard: ua-1`) and composable `template-partials` (prefer partials over large `include-in-header` blocks when building reusable reports with covers, headers/footers, or appendices):
+
+```yaml
+format:
+  typst:
+    pdf-standard: ua-1
+    template-partials:
+      - partials/typst-template.typ
+      - partials/typst-show.typ
+```
+
+#### Typst Universe Packages (e.g., Display Tables)
+
+Typst fetches packages from [Typst Universe](https://typst.app/universe) automatically on first compile via `#import "@preview/<name>:<version>"` — nothing needs to be vendored. For publication-quality display tables (in the style of `gt` / `great_tables`, with row groups, spanners, currency/percent formatting, and footnotes) without hand-writing `#table(...)` cells, see the `keisen` entry in this repo's Quarto Kit catalog (`skills/quarto-kit-skill.md` / `catalog/templates.yaml`).
+
 #### Custom Typst Format (Extension)
 
 ```bash
@@ -901,10 +924,11 @@ Generates `_extensions/name/` with `typst-template.typ` (layout) and `typst-show
 | Install | Requires TeX distribution | Bundled with Quarto |
 | Compile speed | Slower (multiple passes) | Fast (single pass, Rust) |
 | Error messages | Cryptic | Clear, with line numbers |
-| Template syntax | Complex (`.cls`/`.sty`) | Simple (`.typ` functions) |
-| Package ecosystem | Massive (CTAN) | Growing, smaller |
+| Template syntax | Complex (`.cls`/`.sty`) | Simple (`.typ` functions & partials) |
+| Accessible PDF/UA-1 | Complex setup | Built-in (`pdf-standard: ua-1`) |
+| Package ecosystem | Massive (CTAN) | Growing (Typst Universe, e.g. `keisen`) |
 | Math typesetting | Excellent | Good, improving |
-| Journal `.cls` files | Use LaTeX | Use Typst |
+| Journal `.cls` files | Use LaTeX | Not reusable (use LaTeX) |
 | New custom templates | Consider Typst | Preferred |
 
 ---
@@ -1012,6 +1036,12 @@ format:
 1. Document YAML front matter
 2. Directory `_metadata.yml`
 3. Project `_quarto.yml`
+
+### Extension-Provided Project Types and Shared Extensions
+
+Quarto extensions can also supply a complete project type (`project: type: <name>`) that bundles themes, `_brand.yml` defaults, accessibility helpers, and multi-format outputs (such as Typst PDF/UA-1 and Reveal.js decks) behind a minimal `_quarto.yml`. Cross-format extensions (for example, collapsible `details` blocks that degrade cleanly from HTML `<details>` to callouts in PDF/Word/Typst) can be added per project with `quarto add owner/repo@version` and committed under `_extensions/`.
+
+Check `skills/quarto-kit-skill.md` (or run `python3 scripts/qk list`) for vetted project types, extensions, and Typst packages with their current minimum Quarto/Typst version requirements.
 
 ### Working Directory
 

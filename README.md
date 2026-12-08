@@ -8,8 +8,8 @@ Guides, templates, and cheatsheets for working with LLMs on data analysis, Quart
 
 | Directory | Contents |
 |-----------|----------|
-| [`guides/`](guides/) | Claude Code setup, architecture review, Copilot primer, LLM usage patterns, ontology website pattern |
-| [`skills/`](skills/) | Skill references: Quarto authoring, txtarchive workflows, ontology website builder, Quarto kit (load into an LLM) |
+| [`guides/`](guides/) | Claude Code setup, architecture review, Copilot primer, LLM usage patterns, ontology website pattern, Posit AI ecosystem |
+| [`skills/`](skills/) | Skill references: Quarto authoring, Quarto kit, Posit AI ecosystem, Rhino + Shiny, Tidymodels, txtarchive workflows, ontology website builder (load into an LLM) |
 | [`cheatsheets/`](cheatsheets/) | Rendered Quarto cheatsheet (HTML) |
 | [`templates/`](templates/) | Starter files for CLAUDE.md, settings.local.json, research papers, ontology scaffold |
 | [`catalog/`](catalog/) | Reviewable template catalog (`templates.yaml` source of truth + generated `TEMPLATES.md`) |
@@ -185,6 +185,11 @@ Every session, Claude Code automatically loads these files (in order):
 - **Skill reference:** [`skills/quarto-ontology-website-skill.md`](skills/quarto-ontology-website-skill.md) -- load into an LLM to build a typed personal website with Quarto.
 - **Conceptual guide:** [`guides/quarto-ontology-website.md`](guides/quarto-ontology-website.md) -- explains the pattern and how to adapt it.
 - **Key idea:** Every page has a `node-type` in its front matter. Relationships are YAML metadata. Listings auto-generate. Schema variants for developers, researchers, consultants, artists.
+
+### Posit AI Tooling & R/Python Agent Workflows
+
+- **Conceptual guide:** [`guides/posit-ai-ecosystem.md`](guides/posit-ai-ecosystem.md) -- Positron, Posit Assistant (`AGENTS.md` + provider governance), MCP Console, `commons`, `mirai`, and package-shipped Agent Skills.
+- **Skill reference:** [`skills/posit-ai-ecosystem-skill.md`](skills/posit-ai-ecosystem-skill.md) -- drop-in operational skill for configuring AI-assisted R/Python projects.
 
 ### Research Papers
 

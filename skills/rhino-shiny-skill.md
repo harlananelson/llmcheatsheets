@@ -280,6 +280,8 @@ setwd("path/to/my-app")  # Must be the app root (where app.R lives)
 rhino::app()
 ```
 
+**Shiny for R 1.15+ notes:** Autoreload is enabled by default in Shiny 1.15+, and the `shiny` package now ships a bundled official Agent Skill for coding agents writing Shiny apps. When building a Rhino app, combine Shiny's general patterns with the `box` module isolation rules in §§2–4 of this skill.
+
 ### Working Directory Matters
 
 Rhino resolves all paths relative to the working directory. If you get path errors:
@@ -356,6 +358,10 @@ Key components:
 - `card()` — container for plots/tables
 - `value_box()` — KPI display (AUC, N, etc.)
 - `layout_column_wrap()` — responsive grid layout
+
+### Async / Non-Blocking Work (When Pre-Computing Isn't Enough)
+
+If a dashboard must run slow queries or model fits at runtime instead of reading pre-computed RDS files, pair `shiny::ExtendedTask` + `promises` with [`r-lib/mirai`](https://mirai.r-lib.org) daemons so expensive work runs off the main R process without blocking other sessions. `mirai` now lives under `github.com/r-lib/mirai` (redirecting from `shikokuchuo/mirai`) and ships its own `r-mirai` agent skill. (Posit's newer `mizu` shared-memory IPC package also hooks into `later`/`promises`, but remains experimental and watch-only for production.)
 
 ---
 

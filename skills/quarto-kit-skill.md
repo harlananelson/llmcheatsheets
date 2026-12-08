@@ -88,15 +88,19 @@ python3 scripts/qk install <extension-id> ./my-site --ref 1.2.3   # pin a releas
 
 Afterwards, set `project: type: <project_type>` in `_quarto.yml` using the entry's `usage` (`qk show <id>`), and pass on its `notes`.
 
+For `kind: typst-package`, nothing is installed — Typst fetches the package from Typst Universe on first compile. Running `python3 scripts/qk install <typst-id>` prints the exact `#import` line (and `qk show <typst-id>` shows `min_typst`, `usage`, and `notes`).
+
 ### Check / update docs
 
 ```bash
 python3 scripts/qk check                   # fails if TEMPLATES.md out of sync or paths/fields missing
 python3 scripts/qk check --require-quarto  # also fails if local Quarto is missing or < any min_quarto
+python3 scripts/qk check --require-typst   # also fails if local Typst is missing or < any min_typst
+python3 scripts/qk check --skip-quarto --skip-typst
 python3 scripts/qk update-docs             # regenerate catalog/TEMPLATES.md from YAML
 ```
 
-`check` always reports the local Quarto version against each entry's `min_quarto`; without `--require-quarto` a missing or old Quarto is only a warning (CI has no Quarto). Set `QK_QUARTO=/path/to/quarto` to point at a specific binary.
+`check` always reports the local Quarto version against each entry's `min_quarto` and local Typst against each `typst-package`'s `min_typst`; without `--require-quarto` / `--require-typst`, a missing or old binary is only a warning (CI has neither). Set `QK_QUARTO=/path/to/quarto` or `QK_TYPST=/path/to/typst` to point at specific binaries.
 
 ### Import candidates (draft only)
 
@@ -157,6 +161,7 @@ When expanding:
 | Details | `python3 scripts/qk show <id>` |
 | Copy template | `python3 scripts/qk install <id> [dest] [--force]` |
 | Add extension project type | `python3 scripts/qk install <id> [project-dir] [--dry-run] [--ref REF]` |
-| Validate | `python3 scripts/qk check [--require-quarto]` |
+| Print Typst package import | `python3 scripts/qk install <id>` |
+| Validate | `python3 scripts/qk check [--require-quarto] [--require-typst] [--skip-quarto] [--skip-typst]` |
 | Regen docs | `python3 scripts/qk update-docs` |
 | External drafts | `python3 scripts/qk import-candidates` |

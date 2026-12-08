@@ -1,6 +1,6 @@
 # Tidymodels Skill Reference
 
-**Last updated:** 2026-03-10
+**Last updated:** 2026-12-08
 **Scope:** All R projects using tidymodels for modeling, resampling, and uncertainty quantification
 
 ---
@@ -161,7 +161,7 @@ rec <- recipe(count ~ ., data = train) |>
 
 ### Multi-step forecasting
 
-For multi-step ahead forecasting (like Xin's 14-day output), two strategies:
+For multi-step ahead forecasting (e.g., 14-day horizon output), three common strategies:
 
 **Strategy 1: Recursive (one-step model, iterate)**
 ```r
@@ -173,13 +173,13 @@ For multi-step ahead forecasting (like Xin's 14-day output), two strategies:
 ```r
 # Fit separate models for h=1, h=7, h=14
 # Each model predicts a specific horizon directly
-# Simpler, matches Xin's Approach 3 variant
+# Simpler, avoids error compounding across horizons
 ```
 
 **Strategy 3: Multi-output via modeltime**
 ```r
 # modeltime wraps multiple outputs
-# Less native to tidymodels but matches Xin's MultiOutputRegressor
+# Less native to tidymodels; comparable to scikit-learn's MultiOutputRegressor
 ```
 
 ### Complete XGBoost Workflow
@@ -317,6 +317,31 @@ apd <- apd_pca(~ ., data = training_predictors)
 scored <- score(apd, new_data = test_predictors)
 # High distance = model may not be reliable
 ```
+
+---
+
+## Parallel Resampling and Tuning (`mirai`)
+
+Modern `tune` / `rsample` workflows support [`r-lib/mirai`](https://mirai.r-lib.org) (moved from `shikokuchuo/mirai`, ships an `r-mirai` agent skill) for lightweight async/parallel execution across local cores, HPC, or remote workers:
+
+```r
+library(mirai)
+
+daemons(4)              # Start 4 background worker daemons
+on.exit(daemons(0))     # Clean up when finished
+
+tuned <- tune_grid(wf, resamples = ts_folds, grid = xgb_grid)
+```
+
+Note: Posit's newer `mori` / `mizu` shared-memory IPC packages (single-machine zero-copy R and R↔Python transfer) are still experimental — keep production pipelines on `mirai`.
+
+---
+
+## Ecosystem Notes (Late 2026)
+
+- **Survival modeling:** `censored` (0.4.0+) extends `parsnip` for survival engines (`survival`, `glmnet`, `partykit`, `mboost`, etc.).
+- **Modern R OOP:** `S7` (1.0.0+) is increasingly used across newer Posit / tidyverse packages.
+- **Complementary R / visualization agent skills:** [`holtzy/dataviz-skills`](https://github.com/holtzy/dataviz-skills) (`ggplot2`, `roast-my-chart`, `matplotlib`) and [`r-lib/mirai`](https://github.com/r-lib/mirai) (`r-mirai`) pair well with this skill in Claude Code, Codex, or Positron.
 
 ---
 

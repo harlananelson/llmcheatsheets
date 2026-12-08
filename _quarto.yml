@@ -45,6 +45,8 @@ website:
         menu:
           - text: "Authoring skill"
             href: skills/quarto-skill.qmd
+          - text: "Quarto kit skill"
+            href: skills/quarto-kit-skill.md
           - text: "LLM cheatsheet"
             href: cheatsheets/quarto_llm_cheatsheet.qmd
           - text: "Ontology website pattern"
@@ -63,6 +65,10 @@ website:
             href: skills/knowledge-vault-skill.md
           - text: "PHI scanning"
             href: skills/phi-scanning-skill.md
+          - text: "Posit AI ecosystem — guide"
+            href: guides/posit-ai-ecosystem.md
+          - text: "Posit AI ecosystem — skill"
+            href: skills/posit-ai-ecosystem-skill.md
           - text: "Rhino + Shiny"
             href: skills/rhino-shiny-skill.md
           - text: "Tidymodels"

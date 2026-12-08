@@ -117,6 +117,8 @@ explicit data-design registries and validation gates.
 
 - [Quarto authoring skill](skills/quarto-skill.qmd) — execution control,
   journal formatting, citations, and cross-references.
+- [Quarto kit skill](skills/quarto-kit-skill.md) — cataloged templates,
+  extension project types, and Typst packages via `scripts/qk`.
 - [Quarto LLM cheatsheet](cheatsheets/quarto_llm_cheatsheet.qmd) — the compact
   version when you need the rules close at hand.
 - [Ontology website pattern](guides/quarto-ontology-website.md) — a pattern for
@@ -132,6 +134,9 @@ explicit data-design registries and validation gates.
   an LLM to explain or model it.
 - [AskSage review](skills/asksage-review-skill.md) — package multi-model review
   into a repeatable workflow.
+- [Posit AI ecosystem guide](guides/posit-ai-ecosystem.md) and
+  [skill](skills/posit-ai-ecosystem-skill.md) — Positron, Posit Assistant,
+  MCP Console, `commons`, `mirai`, and vetted R/Python Agent Skills.
 - [Tidymodels](skills/tidymodels-skill.md) — capture modeling conventions in a
   reusable skill.
 - [Rhino + Shiny](skills/rhino-shiny-skill.md) — guide LLM-assisted work in a
