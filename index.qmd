@@ -137,6 +137,8 @@ explicit data-design registries and validation gates.
 - [Posit AI ecosystem guide](guides/posit-ai-ecosystem.md) and
   [skill](skills/posit-ai-ecosystem-skill.md) — Positron, Posit Assistant,
   MCP Console, `commons`, `mirai`, and vetted R/Python Agent Skills.
+- [Nix Flakes field guide](guides/nix-flakes-field-guide.md) — reproducible
+  R, Python/`uv`, Positron, Quarto/Typst, ODBC/Azure, and Linux dev shells.
 - [Tidymodels](skills/tidymodels-skill.md) — capture modeling conventions in a
   reusable skill.
 - [Rhino + Shiny](skills/rhino-shiny-skill.md) — guide LLM-assisted work in a
@@ -204,6 +206,9 @@ with code, data, and technical writing.
   [Quarto LLM cheatsheet](cheatsheets/quarto_llm_cheatsheet.qmd) open.
 - **For structured domain work** — copy the
   [Ontology scaffold](templates/ontology-scaffold/README.md).
+- **For reproducible dev environments** — use the
+  [Nix Flakes field guide](guides/nix-flakes-field-guide.md) (R, Python/`uv`,
+  Positron, Quarto/Typst, ODBC, Azure CLI, and Linux server ops).
 - **For agentic pipelines with Grok Build + Claude** — read the
   [Grok Build subagents & provenance guide](guides/grok-subagents-provenance.md)
   (integrates ClinicalDataProject-style DAG patterns, data-design registries, and

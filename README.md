@@ -8,7 +8,7 @@ Guides, templates, and cheatsheets for working with LLMs on data analysis, Quart
 
 | Directory | Contents |
 |-----------|----------|
-| [`guides/`](guides/) | Claude Code setup, architecture review, Copilot primer, LLM usage patterns, ontology website pattern, Posit AI ecosystem |
+| [`guides/`](guides/) | Claude Code setup, architecture review, Copilot primer, LLM usage patterns, Nix Flakes field guide, ontology website pattern, Posit AI ecosystem |
 | [`skills/`](skills/) | Skill references: Quarto authoring, Quarto kit, Posit AI ecosystem, Rhino + Shiny, Tidymodels, txtarchive workflows, ontology website builder (load into an LLM) |
 | [`cheatsheets/`](cheatsheets/) | Rendered Quarto cheatsheet (HTML) |
 | [`templates/`](templates/) | Starter files for CLAUDE.md, settings.local.json, research papers, ontology scaffold |
@@ -190,6 +190,11 @@ Every session, Claude Code automatically loads these files (in order):
 
 - **Conceptual guide:** [`guides/posit-ai-ecosystem.md`](guides/posit-ai-ecosystem.md) -- Positron, Posit Assistant (`AGENTS.md` + provider governance), MCP Console, `commons`, `mirai`, and package-shipped Agent Skills.
 - **Skill reference:** [`skills/posit-ai-ecosystem-skill.md`](skills/posit-ai-ecosystem-skill.md) -- drop-in operational skill for configuring AI-assisted R/Python projects.
+
+### Nix Flakes Field Guide
+
+- **Field guide:** [`guides/nix-flakes-field-guide.md`](guides/nix-flakes-field-guide.md) -- universal Nix flake patterns for R, Python/`uv`, Positron & VS Code Remote-SSH, Quarto/Typst, SQL Server ODBC, Azure CLI, Playwright, and enterprise Linux servers.
+- **Templates & scripts:** Companion repository at [`harlananelson/nix`](https://github.com/harlananelson/nix).
 
 ### Research Papers
 

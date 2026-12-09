@@ -63,6 +63,8 @@ website:
             href: guides/knowledge-vault.md
           - text: "Knowledge vault — skill"
             href: skills/knowledge-vault-skill.md
+          - text: "Nix Flakes field guide"
+            href: guides/nix-flakes-field-guide.md
           - text: "PHI scanning"
             href: skills/phi-scanning-skill.md
           - text: "Posit AI ecosystem — guide"
