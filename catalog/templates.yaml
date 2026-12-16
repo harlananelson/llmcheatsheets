@@ -157,7 +157,7 @@ templates:
       atelier carries the author's own choices (en-GB locale, his footer); it
       is a model for writing your own project type (e.g. a branded team
       docs/report site), not necessarily one to adopt as-is. Upstream README
-      pins a release, e.g. `quarto add mcanouil/quarto-atelier@0.16.2`.
+      pins a release, e.g. `quarto add mcanouil/quarto-atelier@0.18.0`.
       Since 0.11.0 (2026-10-29) atelier needs Quarto >= 1.9.38 and bundles the
       iconify, gitlink, code-window, toc-depth and collapse-output extensions;
       a site that also has its own copy of any of those must remove it and its
@@ -200,7 +200,22 @@ templates:
       the `atelier-solution-*` language keys are renamed `atelier-answer-*`,
       and the hero `.gradient` modifier is removed. 0.16.1-0.16.2
       (2026-11-30..12-01) are deck logo, TOC hover and code-annotation fixes.
-      Still needs Quarto >= 1.12.1 (pre-release as of 2026-12-02; stable is
+      0.17.0 (2026-12-12) is breaking: interface labels move from
+      `atelier-*` to shared `kit-*` language keys (credit, funding, closing,
+      author, chapter/part, TOC, code window, workshop `kit-ws-*`), markup
+      classes move from `atelier-*` to `kit-*` (custom CSS that targets them
+      must be renamed), the `quarto` and `terminal` presets take their colours
+      from shared preset files (a project `theme:` file no longer overrides
+      preset/chrome Sass variables; use brand or extension options), the HTML
+      title block and Reveal.js title slide get a new shared layout, and an
+      invalid `extensions.atelier.answers` value in a Typst handout now stops
+      the render. Typst gains: bundled typst-extras 0.4.0 (formulas with no
+      alt text get their TeX source, task lists build under PDF/UA-1),
+      `extensions.atelier.chapter-toc-depth`, and a Typst document with no
+      `title` now stops before Typst runs. 0.17.1 (2026-12-13) fixes
+      regressions; 0.18.0 (2026-12-13) adds `$atelier-sidebar: page` and
+      warns when a project copy of typst-render runs after Code Window.
+      Still needs Quarto >= 1.12.1 (pre-release as of 2026-12-16; stable is
       1.11.9). Licence: MIT.
     when_to_use: >
       Standing up a documentation website with consistent chrome from a short
@@ -220,13 +235,13 @@ templates:
       rendered with `format: typst`.
     tags: [typst, package, tables, reporting, pdf]
     kind: typst-package
-    import: '#import "@preview/keisen:0.2.0": *'
-    version: 0.2.0
+    import: '#import "@preview/keisen:0.3.0": *'
+    version: 0.3.0
     min_typst: 0.15.0
     source: https://github.com/mcanouil/keisen
     docs: https://m.canouil.dev/keisen/
     usage: |
-      #import "@preview/keisen:0.2.0": *
+      #import "@preview/keisen:0.3.0": *
 
       #let sales = (
         (region: "North", product: "A", units: 120, revenue: 2400, margin: 0.12),
@@ -245,7 +260,13 @@ templates:
         theme: theme-booktabs(),
       )
     notes: >
-      Pinned to 0.2.0 (2026-10-30); 0.1.0 was announced 2026-10-22
+      Pinned to 0.3.0 (2026-12-14; still needs Typst >= 0.15.0, MIT); the
+      usage example compiles unchanged with Typst 0.15.1. 0.3.0 lets
+      `columns-combine` take `align: false`, formats and substitutes
+      row-group labels named in `table-stub` (a `rows` selector on a
+      group-only column is now an error), keeps signs and currency symbols
+      beside their digits, fills the whole spanner row when styled, and
+      fixes combined-column spacing. 0.2.0 was 2026-10-30; 0.1.0 was announced 2026-10-22
       (https://mickael.canouil.fr/posts/2026-10-22-keisen-0-1/). 0.2.0 breaks
       nanoplot renderers (now called as functions, e.g. `nanoplot-line()`, and
       custom renderers are dictionaries with draw/readings/axis), adds
