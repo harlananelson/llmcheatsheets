@@ -157,7 +157,7 @@ templates:
       atelier carries the author's own choices (en-GB locale, his footer); it
       is a model for writing your own project type (e.g. a branded team
       docs/report site), not necessarily one to adopt as-is. Upstream README
-      pins a release, e.g. `quarto add mcanouil/quarto-atelier@0.18.0`.
+      pins a release, e.g. `quarto add mcanouil/quarto-atelier@0.19.0`.
       Since 0.11.0 (2026-10-29) atelier needs Quarto >= 1.9.38 and bundles the
       iconify, gitlink, code-window, toc-depth and collapse-output extensions;
       a site that also has its own copy of any of those must remove it and its
@@ -215,8 +215,19 @@ templates:
       `title` now stops before Typst runs. 0.17.1 (2026-12-13) fixes
       regressions; 0.18.0 (2026-12-13) adds `$atelier-sidebar: page` and
       warns when a project copy of typst-render runs after Code Window.
-      Still needs Quarto >= 1.12.1 (pre-release as of 2026-12-16; stable is
-      1.11.9). Licence: MIT.
+      0.19.0 (2026-12-18) is breaking: the CSS class `.atelier-title-tools`
+      is renamed `.kit-title-tools` (update any site CSS targeting the old
+      class), and the language key `atelier-table-scroll` is renamed
+      `kit-table-scroll` (wide Bootstrap `table-responsive` tables get a
+      scroll-box tab stop and an uncaptioned "Scrollable table" label).
+      Accessibility and layout: the search overlay keeps focus on the
+      selected result; on a wide screen the title and code-tools no longer
+      overlap the TOC card; listing category a11y; Quarto 1.13 back-to-top
+      keyboard handling is left alone. Ships the `quarto-docs` skill as a
+      Claude Code plugin (`atelier`) that scaffolds a documentation site
+      pinned to the release version. Still needs Quarto >= 1.12.1
+      (pre-release as of 2026-12-23; stable is 1.11.10). Unreleased main
+      after 0.19.0 raises the minimum Quarto to 1.12.4. Licence: MIT.
     when_to_use: >
       Standing up a documentation website with consistent chrome from a short
       _quarto.yml, or as the reference implementation when building your own
