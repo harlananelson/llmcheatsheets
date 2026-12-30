@@ -28,6 +28,21 @@
 #     (`--dry-run` prints it). `qk check` compares the local Quarto version
 #     with every min_quarto.
 #
+#   kind: extension
+#     A Quarto filter, shortcode, or format extension that is not a project
+#     type (lives in another repo; nothing is vendored here). No `path`.
+#     Fields:
+#       install:      required, exactly `quarto add owner/repo` (optional @ref)
+#       min_quarto:   required, minimum Quarto version; match the extension's
+#                     `quarto-required` in _extension.yml
+#       source:       required, upstream repository URL
+#       docs:         optional, documentation / announcement URL
+#       usage:        optional, minimal document YAML (literal block, |)
+#       notes:        optional, caveats and update policy
+#     `qk install <id> [project-dir]` runs the `install` command in project-dir
+#     (`--dry-run` prints it). `qk check` compares the local Quarto version
+#     with every min_quarto.
+#
 #   kind: typst-package
 #     A package on Typst Universe (https://typst.app/universe), used from a .typ
 #     file or a Quarto `format: typst` document via #import; Typst downloads it
@@ -124,7 +139,7 @@ templates:
     install: quarto add mcanouil/quarto-atelier
     project_type: atelier
     base_type: website
-    min_quarto: 1.12.1
+    min_quarto: 1.12.4
     source: https://github.com/mcanouil/quarto-atelier
     docs: https://mickael.canouil.fr/posts/2026-10-05-quarto-atelier-project-type/
     usage: |
@@ -157,7 +172,7 @@ templates:
       atelier carries the author's own choices (en-GB locale, his footer); it
       is a model for writing your own project type (e.g. a branded team
       docs/report site), not necessarily one to adopt as-is. Upstream README
-      pins a release, e.g. `quarto add mcanouil/quarto-atelier@0.19.0`.
+      pins a release, e.g. `quarto add mcanouil/quarto-atelier@0.20.0`.
       Since 0.11.0 (2026-10-29) atelier needs Quarto >= 1.9.38 and bundles the
       iconify, gitlink, code-window, toc-depth and collapse-output extensions;
       a site that also has its own copy of any of those must remove it and its
@@ -225,9 +240,27 @@ templates:
       overlap the TOC card; listing category a11y; Quarto 1.13 back-to-top
       keyboard handling is left alone. Ships the `quarto-docs` skill as a
       Claude Code plugin (`atelier`) that scaffolds a documentation site
-      pinned to the release version. Still needs Quarto >= 1.12.1
-      (pre-release as of 2026-12-23; stable is 1.11.10). Unreleased main
-      after 0.19.0 raises the minimum Quarto to 1.12.4. Licence: MIT.
+      pinned to the release version.
+      0.20.0 (2026-12-24, MIT) needs Quarto >= 1.12.4 (`quarto-required` in
+      `_extensions/atelier/_extension.yml`; README pins
+      `quarto add mcanouil/quarto-atelier@0.20.0`). 1.12.4 is a pre-release
+      as of 2026-12-30; stable Quarto is 1.11.10. On stable Quarto 1.11.x
+      pin `quarto add mcanouil/quarto-atelier@0.11.0`. Highlights: the
+      documentation and workshop templates, and sites that the `quarto-docs`
+      skill scaffolds, start with every top-level sidebar section collapsed
+      (`collapse-level: 1`); PDF `margin-geometry` front matter keeps
+      Quarto's note column on every page; workshop mode shares `.objectives`
+      ticks across pages (readers lose previously ticked objectives once),
+      adds a "Reset progress" sidebar button, and numbers exercises with the
+      session (e.g. 2.1); Reveal.js footers wrap and wide tables shrink to
+      fit; Mermaid diagrams use preset colours; callout borders reach 3:1
+      contrast in HTML, Reveal.js and Typst; a dark PDF no longer draws a
+      light box around inline code; embeds Code Window 1.12.0; rebuilt on a
+      shared quarto-kit core (#272). 0.20.0 also drops the
+      `atelier-opens-in-new-tab`, `kit-toc-title` and
+      `kit-navigation-toggle` language keys. Unreleased main since 0.20.0:
+      images open in a lightbox by default (#275); the HTML theme builds on
+      Quarto 2 (#276). Licence: MIT.
     when_to_use: >
       Standing up a documentation website with consistent chrome from a short
       _quarto.yml, or as the reference implementation when building your own
@@ -289,7 +322,108 @@ templates:
       An LLM-readable copy of the docs is at https://m.canouil.dev/keisen/llms.txt.
       Tables are built from data in the document: use mock or de-identified
       data only, never PHI.
+      As of 2026-12-30, CHANGELOG lists 0.4.0 dated 2026-12-29, but there is
+      no 0.4.0 git tag or GitHub release, Typst Universe still lists 0.3.0
+      (https://typst.app/universe/package/keisen), and typst/packages has
+      only 0.1.0, 0.2.0 and 0.3.0. Keep the pin at 0.3.0 until 0.4.0 is
+      published. Pending 0.4.0 notes: adds a `keisen` Claude Code plugin and
+      skill; `format-date` accepts ISO 8601 with a UTC offset;
+      `format-number`, `format-integer`, `format-percent` and
+      `format-currency` accept `negative: "parentheses"` and `compact: true`
+      (1.2M, 2.5K); `summary-rows` / `grand-summary-rows` accept
+      `side: top`; combined-column patterns can drop missing values;
+      `display-table(spec:)` has many stricter type checks with clearer
+      errors; the `table-align` option is removed (#179) — setting it is
+      then an error, a possible breaking change (place a table with
+      `align(center, display-table(..))`). Upstream `typst.toml` on main
+      already names version 0.4.0 and `compiler` 0.15.0, but that file is
+      not a published Universe package.
     when_to_use: >
       Publication-quality tables (clinical summaries, regression tables,
       grouped reports) in Typst PDFs or Quarto Typst output, including
       reMarkable-friendly layouts, without hand-writing #table cells.
+
+  - id: quarto-webr
+    title: Interactive R cells in the browser (coatless/quarto-webr)
+    description: >
+      Quarto filter extension by James Joseph Balamuta that adds `{webr-r}`
+      cells. R runs in the reader's browser via webR, so a training page or
+      workshop needs no R server. Cells can be exercises with a Check button
+      against a matching `<label>-solution` cell, hints, and common-mistake
+      feedback.
+    tags: [quarto, extension, webr, r, interactive, teaching, workshop]
+    kind: extension
+    install: quarto add coatless/quarto-webr
+    min_quarto: 1.11.0
+    source: https://github.com/coatless/quarto-webr
+    docs: https://quarto-webr.thecoatlessprofessor.com/
+    usage: |
+      ---
+      title: Interactive R
+      format: html
+      engine: knitr
+      filters:
+        - webr
+      ---
+    notes: >
+      Current release 0.4.5 (2026-12-26); 0.4.4 was 2026-12-25. Needs Quarto
+      >= 1.11.0 (`quarto-required` in `_extensions/webr/_extension.yml`).
+      0.4.4 adds an expanded full-window cell view, exercises with Check
+      against a `<label>-solution` cell, hints and common-mistake feedback, a
+      variable viewer, choosing when R loads (`load-on-demand`) and which
+      cells share variables (`envir` / `inherit`), and support for the
+      Quarto 2 pre-release. 0.4.5 adds sliders for numbers in code. Licence:
+      AGPL-3.0-or-later with a Quarto Rendered Output Exception
+      (`LICENSE-EXCEPTION.md`), the same output exception as
+      coatless-quarto/details: documents you write and the rendered output
+      stay yours; the extension itself remains AGPL. Solutions live in the
+      page source, so exercises are for practice, not grading. Code runs in
+      the reader's browser: use mock or de-identified data only, never PHI.
+      After install, put R in a `{webr-r}` cell. Pin a release when teaching
+      a cohort, e.g. `quarto add coatless/quarto-webr@0.4.5`.
+    when_to_use: >
+      Hands-on R training pages and workshops (e.g. internal analytics
+      training) without a server.
+
+  - id: quarto-pyodide
+    title: Interactive Python cells in the browser (coatless-quarto/pyodide)
+    description: >
+      Quarto filter extension by James Joseph Balamuta that adds
+      `{pyodide-python}` cells. Python runs in the reader's browser via
+      Pyodide, in a background worker, so a training page or workshop needs
+      no Python server. Cells can be exercises with a Check button against a
+      matching `<label>-solution` cell, hints, and common-mistake feedback.
+    tags: [quarto, extension, pyodide, python, interactive, teaching, workshop]
+    kind: extension
+    install: quarto add coatless-quarto/pyodide
+    min_quarto: 1.11.0
+    source: https://github.com/coatless-quarto/pyodide
+    docs: https://quarto.thecoatlessprofessor.com/pyodide/
+    usage: |
+      ---
+      title: Interactive Python
+      format: html
+      engine: markdown
+      filters:
+        - pyodide
+      ---
+    notes: >
+      Current release 0.1.1 (2026-12-26); 0.1.0 was 2026-12-25. Needs Quarto
+      >= 1.11.0 (`quarto-required` in `_extensions/pyodide/_extension.yml`).
+      0.1.0 runs Python in a background worker, adds an expanded full-window
+      cell view, exercises with Check against a `<label>-solution` cell,
+      hints and common-mistake feedback, a variable viewer, choosing when
+      Python loads (`load-on-demand`) and which cells share variables
+      (`envir` / `inherit`), and support for the Quarto 2 pre-release.
+      0.1.1 adds sliders for numbers in code. Licence: AGPL-3.0-or-later
+      with a Quarto Rendered Output Exception (`LICENSE-EXCEPTION.md`), the
+      same output exception as coatless-quarto/details: documents you write
+      and the rendered output stay yours; the extension itself remains AGPL.
+      Solutions live in the page source, so exercises are for practice, not
+      grading. Code runs in the reader's browser: use mock or de-identified
+      data only, never PHI. After install, put Python in a `{pyodide-python}`
+      cell. Pin a release when teaching a cohort, e.g.
+      `quarto add coatless-quarto/pyodide@0.1.1`.
+    when_to_use: >
+      Hands-on Python training pages and workshops (e.g. internal analytics
+      training) without a server.

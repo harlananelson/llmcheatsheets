@@ -37,13 +37,18 @@ AWESOME_QUARTO_README = (
 # Entry kinds. file/directory are templates stored in this repo (need `path`);
 # extension-project-type is a Quarto project type contributed by an upstream
 # extension, installed with `quarto add owner/repo` (no `path`).
+# extension is a Quarto filter/shortcode/format extension that is not a
+# project type, also installed with `quarto add owner/repo` (no `path`).
 LOCAL_KINDS = ("file", "directory")
 EXT_PROJECT_TYPE = "extension-project-type"
+QUARTO_EXTENSION = "extension"
+QUARTO_EXT_KINDS = (EXT_PROJECT_TYPE, QUARTO_EXTENSION)
 # typst-package is a package on Typst Universe, used with `#import "@preview/name:ver"`
 # in a .typ file or a Quarto Typst-format document (no `path`, nothing installed).
 TYPST_PACKAGE = "typst-package"
-KINDS = LOCAL_KINDS + (EXT_PROJECT_TYPE, TYPST_PACKAGE)
+KINDS = LOCAL_KINDS + QUARTO_EXT_KINDS + (TYPST_PACKAGE,)
 EXT_REQUIRED = ("install", "project_type", "min_quarto", "source")
+EXT_GENERIC_REQUIRED = ("install", "min_quarto", "source")
 TYPST_REQUIRED = ("import", "version", "min_typst", "source")
 TYPST_IMPORT_RE = re.compile(
     r'^#import "@(?P<ns>[a-z0-9-]+)/(?P<name>[a-z0-9-]+):(?P<ver>\d+\.\d+\.\d+)"(?::.*)?$'
@@ -127,7 +132,7 @@ def quarto_add_parts(entry: dict[str, Any]) -> tuple[str, str | None] | None:
 
 
 def install_display(t: dict[str, Any]) -> str:
-    if t.get("kind") == EXT_PROJECT_TYPE:
+    if t.get("kind") in QUARTO_EXT_KINDS:
         return str(t.get("install") or "")
     if t.get("kind") == TYPST_PACKAGE:
         return str(t.get("import") or "")
@@ -312,13 +317,14 @@ def render_templates_md(data: dict[str, Any]) -> str:
     for t in data["templates"]:
         lines.append(f"## `{t.get('id','')}` — {t.get('title','')}")
         lines.append("")
-        if t.get("kind") == EXT_PROJECT_TYPE:
+        if t.get("kind") in QUARTO_EXT_KINDS:
             lines.append(f"- **Install:** `{t.get('install','')}`")
             lines.append(f"- **Kind:** `{t.get('kind','')}`")
-            pt = f"`{t.get('project_type','')}`"
-            if t.get("base_type"):
-                pt += f" (inherits `{t.get('base_type')}`)"
-            lines.append(f"- **Project type:** {pt}")
+            if t.get("kind") == EXT_PROJECT_TYPE:
+                pt = f"`{t.get('project_type','')}`"
+                if t.get("base_type"):
+                    pt += f" (inherits `{t.get('base_type')}`)"
+                lines.append(f"- **Project type:** {pt}")
             lines.append(f"- **Requires:** Quarto >= {t.get('min_quarto','')}")
             lines.append(f"- **Source:** <{t.get('source','')}>")
             if t.get("docs"):
@@ -350,7 +356,13 @@ def render_templates_md(data: dict[str, Any]) -> str:
         usage = (t.get("usage") or "").rstrip()
         if usage:
             is_typ = t.get("kind") == TYPST_PACKAGE
-            lines.append("Minimal Typst example:" if is_typ else "Minimal `_quarto.yml`:")
+            is_ext = t.get("kind") == QUARTO_EXTENSION
+            if is_typ:
+                lines.append("Minimal Typst example:")
+            elif is_ext:
+                lines.append("Minimal document YAML:")
+            else:
+                lines.append("Minimal `_quarto.yml`:")
             lines.append("")
             lines.append("```typst" if is_typ else "```yaml")
             lines.append(usage)
@@ -398,10 +410,11 @@ def cmd_show(args: argparse.Namespace) -> int:
     print(f"id:          {t.get('id')}")
     print(f"title:       {t.get('title')}")
     print(f"kind:        {t.get('kind')}")
-    if t.get("kind") == EXT_PROJECT_TYPE:
+    if t.get("kind") in QUARTO_EXT_KINDS:
         print(f"install:     {t.get('install')}")
-        base = f" (inherits {t.get('base_type')})" if t.get("base_type") else ""
-        print(f"project_type: {t.get('project_type')}{base}")
+        if t.get("kind") == EXT_PROJECT_TYPE:
+            base = f" (inherits {t.get('base_type')})" if t.get("base_type") else ""
+            print(f"project_type: {t.get('project_type')}{base}")
         print(f"min_quarto:  {t.get('min_quarto')}")
         print(f"source:      {t.get('source')}")
         if t.get("docs"):
@@ -424,7 +437,12 @@ def cmd_show(args: argparse.Namespace) -> int:
     print((t.get("when_to_use") or "").strip())
     if t.get("usage"):
         print()
-        print("usage (Typst):" if t.get("kind") == TYPST_PACKAGE else "usage (_quarto.yml):")
+        if t.get("kind") == TYPST_PACKAGE:
+            print("usage (Typst):")
+        elif t.get("kind") == QUARTO_EXTENSION:
+            print("usage (document YAML):")
+        else:
+            print("usage (_quarto.yml):")
         print(str(t.get("usage")).rstrip())
     if t.get("notes"):
         print()
@@ -443,8 +461,8 @@ def cmd_install(args: argparse.Namespace) -> int:
     if not t:
         sys.stderr.write(f"error: unknown template id: {args.id}\n")
         return 1
-    if t.get("kind") == EXT_PROJECT_TYPE:
-        return install_extension_project_type(t, args)
+    if t.get("kind") in QUARTO_EXT_KINDS:
+        return install_quarto_extension(t, args)
     if t.get("kind") == TYPST_PACKAGE:
         print(f"'{args.id}' is a Typst Universe package; nothing to copy. Add to your .typ file:")
         print(f"  {t.get('import')}")
@@ -502,7 +520,7 @@ def cmd_install(args: argparse.Namespace) -> int:
     return 0
 
 
-def install_extension_project_type(t: dict[str, Any], args: argparse.Namespace) -> int:
+def install_quarto_extension(t: dict[str, Any], args: argparse.Namespace) -> int:
     """Run `quarto add owner/repo` inside the target project directory."""
     tid = t.get("id")
     parts = quarto_add_parts(t)
@@ -523,7 +541,10 @@ def install_extension_project_type(t: dict[str, Any], args: argparse.Namespace) 
 
     if args.dry_run:
         print(f"[dry-run] would run: {pretty}")
-        print(f"[dry-run] then set `project: type: {t.get('project_type')}` in _quarto.yml")
+        if t.get("kind") == EXT_PROJECT_TYPE:
+            print(f"[dry-run] then set `project: type: {t.get('project_type')}` in _quarto.yml")
+        else:
+            print("[dry-run] then enable the extension as shown in the entry usage")
         print(f"[dry-run] requires Quarto >= {need_s}")
         return 0
 
@@ -553,8 +574,11 @@ def install_extension_project_type(t: dict[str, Any], args: argparse.Namespace) 
         sys.stderr.write(f"error: quarto add exited with status {rc}\n")
         return rc
     print(f"Installed extension '{repo}' into {ext_dir} (commit _extensions/).")
-    print(f"Next: set `project: type: {t.get('project_type')}` in {project_dir / '_quarto.yml'}"
-          f" (see: qk show {tid}).")
+    if t.get("kind") == EXT_PROJECT_TYPE:
+        print(f"Next: set `project: type: {t.get('project_type')}` in {project_dir / '_quarto.yml'}"
+              f" (see: qk show {tid}).")
+    else:
+        print(f"Next: enable the extension as shown in: qk show {tid}")
     return 0
 
 
@@ -661,6 +685,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         common = ("title", "description", "tags", "kind", "when_to_use")
         required = common + (
             EXT_REQUIRED if kind == EXT_PROJECT_TYPE
+            else EXT_GENERIC_REQUIRED if kind == QUARTO_EXTENSION
             else TYPST_REQUIRED if kind == TYPST_PACKAGE
             else ("path",)
         )
@@ -688,7 +713,7 @@ def cmd_check(args: argparse.Namespace) -> int:
             if t.get("path"):
                 errors.append(f"{tid}: kind={TYPST_PACKAGE} must not set path")
             continue
-        if kind == EXT_PROJECT_TYPE:
+        if kind in QUARTO_EXT_KINDS:
             if t.get("install") and not quarto_add_parts(t):
                 errors.append(
                     f"{tid}: install must be `quarto add owner/repo[@ref]` (got {t.get('install')!r})"
@@ -700,7 +725,7 @@ def cmd_check(args: argparse.Namespace) -> int:
                 if val and not str(val).startswith(("https://", "http://")):
                     errors.append(f"{tid}: {url_key} must be a URL (got {val!r})")
             if t.get("path"):
-                errors.append(f"{tid}: kind={EXT_PROJECT_TYPE} must not set path")
+                errors.append(f"{tid}: kind={kind} must not set path")
             continue
         rel = t.get("path")
         if rel:
@@ -836,7 +861,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_install = sub.add_parser(
         "install",
-        help="Copy a template to a destination, or `quarto add` an extension project type",
+        help="Copy a template to a destination, or `quarto add` a Quarto extension",
     )
     p_install.add_argument("id")
     p_install.add_argument(
@@ -845,7 +870,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help=(
             "Destination path (default: ./<basename> under cwd). For "
-            "extension-project-type entries: the Quarto project directory (default: cwd)"
+            "extension and extension-project-type entries: the Quarto project directory (default: cwd)"
         ),
     )
     p_install.add_argument(
